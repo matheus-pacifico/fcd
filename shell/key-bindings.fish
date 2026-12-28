@@ -59,15 +59,16 @@ function fcd_key_bindings
     set -l -- match_regex '(?<fcd_query>[\\s\\S]*?(?=\\n?$)$)'
     set -l -- prefix_regex '^-[^\\s=]+=|^-(?!-)\\S'
 
-    # Don't use option prefix if " -- " is preceded.
-    string match -qv -- '* -- *' (string sub -l (commandline -Cp) -- (commandline -p))
-    and set -- match_regex "(?<prefix>$prefix_regex)?$match_regex"
-
-    # Set $prefix and expanded $fcd_query with preserved trailing newlines.
+    # Set $prefix (unless after a standalone "--" token) and expanded
+    # $fzf_query with preserved trailing newlines.
     if string match -qr -- '^\\d\\d+|^[4-9]' $version
       # fish v4.0.0 and newer
+      commandline -xpc | string match -q -- --
+      or set -- match_regex "(?<prefix>$prefix_regex)?$match_regex"
       string match -q -r -- $match_regex (commandline --current-token --tokens-expanded | string collect -N)
     else
+      commandline -opc | string match -q -- --
+      or set -- match_regex "(?<prefix>$prefix_regex)?$match_regex"
       string match -q -r -- $match_regex (commandline --current-token --tokenize | string collect -N)
       eval set -- fcd_query (string escape -n -- $fcd_query | string replace -r -a '^\\\\(?=~)|\\\\(?=\\$\\w)' '')
     end
