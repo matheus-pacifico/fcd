@@ -108,7 +108,7 @@ function fcd_key_bindings
 
   function fcd-widget -d "Change directory"
     set -l commandline (__fcd_parse_commandline)
-    set -lx dir $commandline[1]
+    set -l dir $commandline[1]
     set -l fcd_query $commandline[2]
     set -l prefix $commandline[3]
 
@@ -118,9 +118,13 @@ function fcd_key_bindings
 
     set -lx FCD_DEFAULT_OPTS_FILE
 
-    if set -l result (__fcdcmd | string split0)
+    set -f result (__fcdcmd | string split0)
+    
+    if test -n "$result"
+      echo -n \n
       cd -- $result
-      commandline -rt -- $prefix
+      and commandline -rt -- $prefix
+      string repeat -Nn (fish_prompt | count) \n
     end
 
     commandline -f repaint
@@ -128,7 +132,7 @@ function fcd_key_bindings
 
   function fcd-drives-widget -d "Change drive directory"
     set -l commandline (__fcd_parse_commandline)
-    set -lx dir $commandline[1]
+    set -l dir $commandline[1]
     set -l fcd_query $commandline[2]
     set -l prefix $commandline[3]
 
@@ -138,9 +142,13 @@ function fcd_key_bindings
 
     set -lx FCD_DEFAULT_OPTS_FILE
 
-    if set -l result (__fcdcmd | string split0)
+    set -f result (__fcdcmd | string split0)
+    
+    if test -n "$result"
+      echo -n \n
       cd -- $result
-      commandline -rt -- $prefix
+      and commandline -rt -- $prefix
+      string repeat -Nn (fish_prompt | count) \n
     end
 
     commandline -f repaint
@@ -148,7 +156,7 @@ function fcd_key_bindings
   
   function fcd-bookmarks-widget -d "Change to bookmarked directory"
     set -l commandline (__fcd_parse_commandline)
-    set -lx dir $commandline[1]
+    set -l dir $commandline[1]
     set -l fcd_query $commandline[2]
     set -l prefix $commandline[3]
 
@@ -158,9 +166,13 @@ function fcd_key_bindings
 
     set -lx FCD_DEFAULT_OPTS_FILE
 
-    if set -l result (__fcdcmd | string split0)
+    set -f result (__fcdcmd | string split0)
+
+    if test -n "$result"
+      echo -n \n
       cd -- $result
-      commandline -rt -- $prefix
+      and commandline -rt -- $prefix
+      string repeat -Nn (fish_prompt | count) \n
     end
 
     commandline -f repaint
